@@ -1,0 +1,30 @@
+# Render Blueprint for the API (Dashboard -> New -> Blueprint -> pick this repo).
+# Deploys are triggered by the GitHub Actions pipeline (deploy hook) after the tests pass.
+services:
+  - type: web
+    name: tailor-and-co-api
+    runtime: node
+    rootDir: backend
+    plan: starter # an always-on instance avoids cold starts during the defense; "free" also works
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start:prod # runs the database migrations, then starts the server
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI
+        sync: false # MongoDB Atlas connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # e.g. https://shop.example.invalid
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: TRUST_PROXY
+        value: "2" # Vercel rewrite + Render load balancer

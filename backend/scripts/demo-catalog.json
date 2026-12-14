@@ -1,0 +1,310 @@
+[
+  {
+    "name": "Classic White T-Shirt",
+    "description": "Soft everyday cotton tee with a clean regular fit.",
+    "price": 19.99,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 15,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "California 1994 Graphic Tee",
+    "description": "Oversized black tee with a bold collegiate print.",
+    "price": 24.99,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 12,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Grey Washed Graphic Tee",
+    "description": "Boxy washed-grey tee with a back print.",
+    "price": 27.99,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Black Tipped Polo",
+    "description": "Knit polo with contrast white trim on collar and sleeves.",
+    "price": 34.99,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 15,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Baggy Blue Jeans",
+    "description": "Relaxed wide-leg jeans in a washed mid-blue denim.",
+    "price": 49.99,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 15,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Grey Wide-Leg Sweatpants",
+    "description": "Heavyweight fleece sweatpants with a drawstring waist.",
+    "price": 32.99,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 15,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Oversized Joggers",
+    "description": "Closed-bottom joggers with pockets and an elastic waist.",
+    "price": 29.99,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 15,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Brown t-shirt",
+    "description": "brown t-shirt for men",
+    "price": 30,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "coat",
+    "description": "elegent caot",
+    "price": 150,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "black sweet pants",
+    "description": "",
+    "price": 50,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "white Basic",
+    "description": "",
+    "price": 30,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "black shirt",
+    "description": "",
+    "price": 30,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Women's Baggy Cargo Wide Leg Pants",
+    "description": "",
+    "price": 40,
+    "category": "women",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "The Studio Wide-Leg Drawstring Pant",
+    "description": "",
+    "price": 40,
+    "category": "women",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Sidefeel Women's Wide Leg Corduroy Pants",
+    "description": "",
+    "price": 40,
+    "category": "women",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Women's Crewneck Short-Sleeve T-Shirt",
+    "description": "",
+    "price": 30,
+    "category": "women",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "AE Cozy Crew Neck Long Sleeve T-Shirt",
+    "description": "",
+    "price": 100,
+    "category": "women",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Women's Two-Tone Stretch Cotton T-Shirt",
+    "description": "",
+    "price": 50,
+    "category": "women",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Heavyweight Crew-Neck T-Shirt",
+    "description": "",
+    "price": 40,
+    "category": "women",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 20,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Men's Classic-Fit Luxury",
+    "description": "",
+    "price": 1000,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 13,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "Men's Classic-Fit Corduroy Shirt",
+    "description": "",
+    "price": 40,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 15,
+    "imageUrl": "/images/demo-product.svg"
+  },
+  {
+    "name": "shirt",
+    "description": "",
+    "price": 50,
+    "category": "men",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "stock": 15,
+    "imageUrl": "/images/demo-product.svg"
+  }
+]

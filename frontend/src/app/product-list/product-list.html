@@ -1,0 +1,67 @@
+<div class="product-list-container">
+  <h2>Shop</h2>
+
+  <form class="filters toolbar" role="search" aria-label="Filter products" (submit)="$event.preventDefault()">
+    <div class="field">
+      <label for="f-search">Search</label>
+      <input id="f-search" type="search" name="search" placeholder="e.g. tee, denim…" [(ngModel)]="filters.search" (ngModelChange)="onFilterChange()">
+    </div>
+    <div class="field">
+      <label for="f-category">Category</label>
+      <select id="f-category" name="category" [(ngModel)]="filters.category" (ngModelChange)="onFilterChange()">
+        <option value="">All categories</option>
+        @for (c of categories(); track c._id) {
+          <option [value]="c.slug">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-min">Min price</label>
+      <input id="f-min" type="number" name="minPrice" min="0" [(ngModel)]="filters.minPrice" (ngModelChange)="onFilterChange()">
+    </div>
+    <div class="field">
+      <label for="f-max">Max price</label>
+      <input id="f-max" type="number" name="maxPrice" min="0" [(ngModel)]="filters.maxPrice" (ngModelChange)="onFilterChange()">
+    </div>
+    <div class="field">
+      <label for="f-sort">Sort by</label>
+      <select id="f-sort" name="sort" [(ngModel)]="filters.sort" (ngModelChange)="onFilterChange()">
+        <option value="newest">Newest</option>
+        <option value="price_asc">Price: low to high</option>
+        <option value="price_desc">Price: high to low</option>
+        <option value="name">Name</option>
+      </select>
+    </div>
+    <label class="check"><input type="checkbox" name="inStock" [(ngModel)]="filters.inStock" (ngModelChange)="onFilterChange()"> In stock only</label>
+    <button type="button" class="btn btn-secondary btn-small" (click)="reset()">Reset</button>
+  </form>
+
+  <div aria-live="polite">
+    @if (errorMessage()) {
+      <div class="error-message" role="alert">{{ errorMessage() }}</div>
+    } @else if (loading()) {
+      <p class="status">Loading products…</p>
+    } @else if (result().total === 0) {
+      <p class="status">No products match your search.</p>
+    } @else {
+      <p class="status">{{ result().total }} product(s)</p>
+    }
+  </div>
+
+  <div class="product-grid">
+    @for (product of result().data; track product._id) {
+      <a class="product-card" [routerLink]="['/products', product._id]">
+        <img [src]="product.imageUrl" [alt]="product.name" class="product-image" loading="lazy">
+        <h3>{{ product.name }}</h3>
+        <p class="description">{{ product.description }}</p>
+        <p class="meta">{{ categoryName(product) }}</p>
+        <p class="price">{{ product.price | currency }}</p>
+        @if (product.stock === 0) {
+          <p class="error-message">Out of stock</p>
+        }
+      </a>
+    }
+  </div>
+
+  <app-pagination [page]="result().page" [totalPages]="result().totalPages" [total]="result().total" label="products" (pageChange)="goTo($event)" />
+</div>

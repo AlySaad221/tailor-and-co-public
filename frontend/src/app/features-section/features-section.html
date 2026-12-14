@@ -1,0 +1,19 @@
+<section class="features">
+  <div class="container">
+    <h2>Featured Products</h2>
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+    <div class="product-grid">
+      @for (product of products(); track product._id) {
+        <div class="product-card">
+          <img [src]="product.imageUrl" [alt]="product.name">
+          <h3>{{ product.name }}</h3>
+          <p>{{ product.price | currency }}</p>
+          <a class="view-button" [routerLink]="['/products', product._id]">View Details</a>
+        </div>
+      }
+    </div>
+    <a routerLink="/products" class="view-all">View all products</a>
+  </div>
+</section>

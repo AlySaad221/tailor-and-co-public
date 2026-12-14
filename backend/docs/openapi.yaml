@@ -1,0 +1,410 @@
+openapi: 3.0.3
+info:
+  title: Tailor & Co API
+  version: 1.0.0
+  description: |
+    REST API of the Tailor & Co clothing store.
+    Authentication: send the access token as `Authorization: Bearer <token>`.
+    The refresh token lives in an HTTP-only cookie and is rotated by `POST /auth/refresh`.
+    Roles: **admin** (super admin), **staff**, **customer**.
+    Errors always look like `{ "error": "message" }` (validation errors add `details`).
+servers:
+  - url: /api/v1
+tags:
+  - name: Auth
+  - name: Users
+  - name: Categories
+  - name: Products
+  - name: Orders
+  - name: Notifications
+  - name: Dashboard
+  - name: Reports
+  - name: Uploads
+  - name: Recommendations
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Error:
+      type: object
+      properties: { error: { type: string }, details: { type: object } }
+    Page:
+      type: object
+      properties:
+        data: { type: array, items: {} }
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+    User:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [admin, staff, customer] }
+        phone: { type: string }
+        address: { type: string }
+    Session:
+      type: object
+      properties:
+        accessToken: { type: string }
+        user: { $ref: "#/components/schemas/User" }
+    Category:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        productCount: { type: integer }
+    ProductInput:
+      type: object
+      required: [name, price, category]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        price: { type: number, minimum: 0 }
+        category: { type: string, description: Category id }
+        sizes: { type: array, items: { type: string, enum: [S, M, L, XL] } }
+        stock: { type: integer, minimum: 0 }
+        imageUrl: { type: string }
+    Product:
+      allOf:
+        - $ref: "#/components/schemas/ProductInput"
+        - type: object
+          properties:
+            _id: { type: string }
+            category: { $ref: "#/components/schemas/Category" }
+    OrderInput:
+      type: object
+      required: [items, shippingAddress, phone]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, size, quantity]
+            properties:
+              productId: { type: string }
+              size: { type: string }
+              quantity: { type: integer, minimum: 1, maximum: 99 }
+        shippingAddress: { type: string }
+        phone: { type: string }
+    Order:
+      type: object
+      properties:
+        _id: { type: string }
+        user: { oneOf: [{ type: string }, { $ref: "#/components/schemas/User" }] }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product: { type: string }
+              name: { type: string }
+              price: { type: number }
+              size: { type: string }
+              quantity: { type: integer }
+        total: { type: number }
+        status: { type: string, enum: [pending, shipped, delivered, cancelled] }
+        createdAt: { type: string, format: date-time }
+    Notification:
+      type: object
+      properties:
+        _id: { type: string }
+        type: { type: string, enum: [order_placed, order_status, low_stock, report_ready] }
+        message: { type: string }
+        link: { type: string }
+        read: { type: boolean }
+        createdAt: { type: string, format: date-time }
+paths:
+  /health:
+    get:
+      summary: Health check (also at /api/health)
+      responses:
+        "200": { description: API and database are up }
+        "503": { description: Database is down }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create a customer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string }
+                password: { type: string, minLength: 8, description: at least one letter and one number }
+      responses:
+        "201": { description: Created, sets the refresh cookie, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /auth/login:
+    post:
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: { email: { type: string }, password: { type: string } }
+      responses:
+        "200": { description: Logged in, sets the refresh cookie, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the refresh token (cookie) and get a new access token
+      responses:
+        "200": { description: New session, content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the refresh token family and clear the cookie
+      responses: { "204": { description: Logged out } }
+  /auth/me:
+    get:
+      tags: [Auth]
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: Current user, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "401": { $ref: "#/components/responses/Error" }
+  /users:
+    get:
+      tags: [Users]
+      summary: List users (admin)
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/page" }
+        - { $ref: "#/components/parameters/limit" }
+        - { name: role, in: query, schema: { type: string, enum: [admin, staff, customer] } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Page of users, content: { application/json: { schema: { $ref: "#/components/schemas/Page" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /users/{id}/role:
+    patch:
+      tags: [Users]
+      summary: Change a user's role (admin)
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { role: { type: string, enum: [admin, staff, customer] } } } } }
+      responses:
+        "200": { description: Updated user }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /categories:
+    get:
+      tags: [Categories]
+      responses:
+        "200": { description: All categories with product counts, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Category" } } } } }
+    post:
+      tags: [Categories]
+      summary: Create a category (admin)
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string }, description: { type: string } } } } }
+      responses:
+        "201": { description: Created }
+        "409": { $ref: "#/components/responses/Error" }
+  /categories/{id}:
+    patch:
+      tags: [Categories]
+      summary: Rename a category (admin)
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      responses: { "200": { description: Updated } }
+    delete:
+      tags: [Categories]
+      summary: Delete a category (admin); 409 while it has products
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      responses:
+        "204": { description: Deleted }
+        "409": { $ref: "#/components/responses/Error" }
+  /products:
+    get:
+      tags: [Products]
+      summary: Products with multi-criteria filtering and server-side pagination
+      parameters:
+        - { $ref: "#/components/parameters/page" }
+        - { $ref: "#/components/parameters/limit" }
+        - { name: category, in: query, description: category slug or id, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: minPrice, in: query, schema: { type: number } }
+        - { name: maxPrice, in: query, schema: { type: number } }
+        - { name: inStock, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, price_asc, price_desc, name] } }
+      responses:
+        "200": { description: Page of products, content: { application/json: { schema: { $ref: "#/components/schemas/Page" } } } }
+    post:
+      tags: [Products]
+      summary: Create a product (admin, staff)
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProductInput" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+  /products/{id}:
+    get:
+      tags: [Products]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      responses:
+        "200": { description: Product, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [Products]
+      summary: Update a product (admin, staff)
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProductInput" } } } }
+      responses: { "200": { description: Updated }, "400": { $ref: "#/components/responses/Error" } }
+    delete:
+      tags: [Products]
+      summary: Delete a product (admin only); 409 if it appears in orders
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      responses:
+        "204": { description: Deleted }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /products/{id}/similar:
+    get:
+      tags: [Recommendations]
+      summary: Similar products (hybrid TF-IDF + co-purchase)
+      parameters: [{ $ref: "#/components/parameters/id" }, { name: limit, in: query, schema: { type: integer, maximum: 12 } }]
+      responses: { "200": { description: Recommendations } }
+  /orders:
+    post:
+      tags: [Orders]
+      summary: Place an order (cash on delivery); prices and stock come from the database
+      security: [{ bearer: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/OrderInput" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Order" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { description: Not enough stock }
+    get:
+      tags: [Orders]
+      summary: All orders with filters (admin, staff)
+      security: [{ bearer: [] }]
+      parameters:
+        - { $ref: "#/components/parameters/page" }
+        - { $ref: "#/components/parameters/limit" }
+        - { name: status, in: query, schema: { type: string, enum: [pending, shipped, delivered, cancelled] } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: search, in: query, description: customer name or email, schema: { type: string } }
+      responses: { "200": { description: Page of orders } }
+  /orders/mine:
+    get:
+      tags: [Orders]
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }]
+      responses: { "200": { description: Page of the user's orders } }
+  /orders/{id}/cancel:
+    patch:
+      tags: [Orders]
+      summary: Cancel my pending order (stock is restored)
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      responses: { "200": { description: Cancelled }, "400": { $ref: "#/components/responses/Error" } }
+  /orders/{id}/status:
+    patch:
+      tags: [Orders]
+      summary: Change order status (admin, staff); the customer is notified in real time
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { status: { type: string, enum: [pending, shipped, delivered, cancelled] } } } } }
+      responses: { "200": { description: Updated } }
+  /notifications:
+    get:
+      tags: [Notifications]
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }]
+      responses: { "200": { description: "Page of notifications plus `unread` count" } }
+  /notifications/{id}/read:
+    patch:
+      tags: [Notifications]
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      responses: { "200": { description: Marked as read } }
+  /notifications/read-all:
+    patch:
+      tags: [Notifications]
+      security: [{ bearer: [] }]
+      responses: { "200": { description: All marked as read } }
+  /stats/overview:
+    get:
+      tags: [Dashboard]
+      summary: Aggregated metrics for the dashboard (admin, staff)
+      security: [{ bearer: [] }]
+      parameters: [{ name: days, in: query, schema: { type: integer, minimum: 7, maximum: 365, default: 30 } }]
+      responses: { "200": { description: Totals, orders by status, revenue by day, top products, revenue by category, low stock } }
+  /reports:
+    get:
+      tags: [Reports]
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/page" }, { $ref: "#/components/parameters/limit" }]
+      responses: { "200": { description: Page of sales reports } }
+    post:
+      tags: [Reports]
+      summary: Queue a sales report (background job); answers 202 at once
+      security: [{ bearer: [] }]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { from: { type: string, format: date }, to: { type: string, format: date } } } } }
+      responses: { "202": { description: "Job queued: { jobId, status }" } }
+  /reports/jobs/{id}:
+    get:
+      tags: [Reports]
+      security: [{ bearer: [] }]
+      parameters: [{ $ref: "#/components/parameters/id" }]
+      responses: { "200": { description: Job status } }
+  /uploads/image:
+    post:
+      tags: [Uploads]
+      summary: Upload a product image to Cloudinary (admin, staff)
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, properties: { image: { type: string, format: binary } } }
+      responses:
+        "201": { description: "{ url, publicId }" }
+        "400": { $ref: "#/components/responses/Error" }
+        "503": { description: Cloudinary is not configured }
+  /recommendations:
+    get:
+      tags: [Recommendations]
+      summary: Personalised picks (popular products for guests)
+      parameters: [{ name: limit, in: query, schema: { type: integer, maximum: 12 } }]
+      responses: { "200": { description: "{ strategy, items }" } }
+  /recommendations/info:
+    get:
+      tags: [Recommendations]
+      responses: { "200": { description: Model size and vocabulary } }

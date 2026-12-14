@@ -1,0 +1,57 @@
+<header>
+  <div class="container">
+    <a routerLink="/" class="brand" aria-label="{{ title }} home"><span class="logo">{{ title }}</span></a>
+
+    <button type="button" class="menu-toggle" [attr.aria-expanded]="menuOpen()" aria-controls="main-nav" (click)="menuOpen.set(!menuOpen())">
+      <span aria-hidden="true">☰</span><span class="visually-hidden">Menu</span>
+    </button>
+
+    <nav id="main-nav" aria-label="Main" [class.open]="menuOpen()" (click)="closeOnLink($event)">
+      <ul>
+        <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a></li>
+        <li><a routerLink="/products" routerLinkActive="active">Shop</a></li>
+        <li>
+          <a routerLink="/cart" routerLinkActive="active">Cart@if (cart.count() > 0) { <span class="badge" aria-label="{{ cart.count() }} items">{{ cart.count() }}</span> }</a>
+        </li>
+        @if (auth.isLoggedIn()) {
+          <li><a routerLink="/orders" routerLinkActive="active">My orders</a></li>
+          @if (auth.isStaff()) {
+            <li><a routerLink="/admin" routerLinkActive="active">Dashboard</a></li>
+          }
+          <li class="bell-item">
+            <button type="button" class="bell" [attr.aria-expanded]="panelOpen()" aria-controls="notifications-panel" (click)="togglePanel($event)">
+              <span aria-hidden="true">🔔</span>
+              <span class="visually-hidden">Notifications</span>
+              @if (notifications.unread() > 0) { <span class="badge">{{ notifications.unread() }}</span> }
+            </button>
+            @if (panelOpen()) {
+              <div id="notifications-panel" class="panel" role="region" aria-label="Notifications">
+                <div class="panel-head">
+                  <strong>Notifications</strong>
+                  @if (notifications.unread() > 0) {
+                    <button type="button" class="link" (click)="notifications.markAllRead()">Mark all read</button>
+                  }
+                </div>
+                @for (n of notifications.items(); track n._id) {
+                  <a class="note" [class.unread]="!n.read" [routerLink]="n.link || '/'" (click)="panelOpen.set(false)">
+                    <span>{{ n.message }}</span>
+                    <small>{{ n.createdAt | date: 'short' }}</small>
+                  </a>
+                } @empty {
+                  <p class="empty">No notifications yet.</p>
+                }
+              </div>
+            }
+          </li>
+          <li class="greeting">Hi, {{ auth.currentUser()?.name }} <span class="role">({{ auth.role() }})</span></li>
+          <li><button type="button" class="outline" (click)="logout()">Logout</button></li>
+        } @else {
+          <li><a routerLink="/login" routerLinkActive="active">Login</a></li>
+          <li><a routerLink="/signup" routerLinkActive="active">Sign up</a></li>
+        }
+      </ul>
+    </nav>
+  </div>
+  <!-- screen readers hear new notifications as they arrive -->
+  <div class="visually-hidden" aria-live="polite">{{ lastAnnouncement() }}</div>
+</header>

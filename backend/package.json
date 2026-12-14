@@ -1,0 +1,46 @@
+{
+  "name": "tailor-and-co-backend",
+  "version": "1.0.0",
+  "description": "REST API for the Tailor & Co clothing store",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:prod": "npm run migrate && node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seed.js",
+    "seed:reset": "node scripts/seed.js --reset",
+    "migrate": "migrate-mongo up",
+    "migrate:status": "migrate-mongo status",
+    "migrate:down": "migrate-mongo down",
+    "setup-env": "node scripts/setup-env.js",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "recs-demo": "node scripts/recs-demo.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cloudinary": "^2.11.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.2",
+    "migrate-mongo": "^14.0.7",
+    "mongoose": "^8.17.1",
+    "multer": "^2.5.0",
+    "node-cron": "^4.6.0",
+    "socket.io": "^4.8.4",
+    "swagger-ui-express": "^5.0.1",
+    "xss": "^1.0.17",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
