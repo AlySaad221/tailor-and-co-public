@@ -189,10 +189,10 @@ npm start                # http://localhost:4200
 ```
 Image uploads need a free Cloudinary account: put its `CLOUDINARY_URL` in `backend/.env`.
 
-## Tests (87 automated tests)
+## Tests (88 automated tests)
 
 ```bash
-cd backend && npm test          # 54 tests: API integration (needs MongoDB, uses throw-away *-test databases) + unit tests
+cd backend && npm test          # 55 tests: API integration (needs MongoDB, uses throw-away *-test databases) + unit tests
 cd backend && npm run test:unit # the 17 unit tests that need no database
 cd frontend && npm run test:ci  # 33 component / service / guard tests in headless Chrome
 ```
